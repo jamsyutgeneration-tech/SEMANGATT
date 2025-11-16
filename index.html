@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ucapan Semangat Skripsi</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--muted:#9aa4bd;--accent:#7dd3fc}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,#07102a 0%,#07162f 100%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+    .container{width:100%;max-width:980px}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    header img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .card{background:rgba(255,255,255,0.03);padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    .messages{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .msg{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .msg h3{margin:0;font-size:15px}
+    .msg p{margin:6px 0 0;color:var(--muted);font-size:14px}
+    form label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+    input[type=text], textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;margin-top:6px}
+    textarea{min-height:100px;resize:vertical}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    button{background:var(--accent);border:none;padding:10px 12px;border-radius:8px;color:#04202b;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .search{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    .empty{color:var(--muted);text-align:center;padding:28px;border:1px dashed rgba(255,255,255,0.03);border-radius:10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect rx='12' width='64' height='64' fill='%237dd3fc'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='30' font-family='Arial' fill='%230b1220'>S</text></svg>" alt="logo" />
+      <div>
+        <h1>Ucapan Semangat Skripsi</h1>
+        <p class="lead">Kirim dan bagikan pesan semangat untuk teman yang sedang menyusun skripsi.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="card">
+        <div class="topbar">
+          <strong>Daftar Ucapan</strong>
+          <input id="search" class="search" placeholder="Cari nama atau kata..." />
+        </div>
+
+        <div id="list" class="messages" aria-live="polite">
+          <div class="empty" id="empty">Belum ada ucapan. Isi form di kanan untuk menambahkan.</div>
+        </div>
+
+        <footer>
+          Dibuat dengan ❤️ untuk para pejuang skripsi. Klik salah satu pesan untuk menyalin.
+        </footer>
+      </main>
+
+      <aside class="card">
+        <strong>Kirim Ucapan</strong>
+        <form id="form">
+          <label>Nama</label>
+          <input id="name" type="text" placeholder="Nama (mis. Dinda)" required />
+
+          <label>Pesan</label>
+          <textarea id="message" placeholder="Contoh: Semangat, kamu pasti bisa! Kerjakan sedikit demi sedikit."></textarea>
+
+          <label>Tambahkan link (opsional)</label>
+          <input id="link" type="text" placeholder="contoh: https://instagram.com/" />
+
+          <div class="actions">
+            <button id="send">Kirim</button>
+            <button type="button" id="clear" class="ghost">Bersihkan</button>
+          </div>
+        </form>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+        <div style="font-size:13px;color:var(--muted)">
+          <p>Ekspor / impor: tombol di bawah untuk simpan lokal (JSON).</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="export">Download JSON</button>
+            <button id="import" class="ghost">Unggah JSON</button>
+          </div>
+          <input id="fileinput" type="file" accept="application/json" style="display:none;margin-top:8px" />
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Simple client-only app. Data disimpan di localStorage.
+    const listEl = document.getElementById('list');
+    const emptyEl = document.getElementById('empty');
+    const form = document.getElementById('form');
+    const nameInput = document.getElementById('name');
+    const messageInput = document.getElementById('message');
+    const linkInput = document.getElementById('link');
+    const search = document.getElementById('search');
+    const exportBtn = document.getElementById('export');
+    const importBtn = document.getElementById('import');
+    const fileInput = document.getElementById('fileinput');
+
+    function load(){
+      const raw = localStorage.getItem('ucapan_skripsi');
+      try{
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){
+        console.error(e); return [];
+      }
+    }
+    function save(items){ localStorage.setItem('ucapan_skripsi', JSON.stringify(items)); }
+
+    function render(filter=''){
+      const items = load();
+      const shown = items.filter(it => (it.name+it.message).toLowerCase().includes(filter.toLowerCase()));
+      listEl.innerHTML='';
+      if(shown.length===0){ listEl.appendChild(emptyEl); return; }
+      shown.reverse().forEach(it=>{
+        const el = document.createElement('div'); el.className='msg';
+        const h = document.createElement('h3'); h.textContent = it.name || 'Anonymous';
+        const p = document.createElement('p'); p.textContent = it.message;
+        el.appendChild(h); el.appendChild(p);
+        if(it.link){ const a=document.createElement('a'); a.href=it.link; a.textContent='Buka link'; a.target='_blank'; a.style.display='block'; a.style.marginTop='8px'; a.style.fontSize='13px'; a.style.color='var(--muted)'; el.appendChild(a); }
+        el.addEventListener('click', ()=>{ navigator.clipboard?.writeText(it.message).then(()=>alert('Teks disalin: '+it.message)).catch(()=>{}); });
+        listEl.appendChild(el);
+      });
+    }
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const items = load();
+      items.push({name: nameInput.value.trim(), message: messageInput.value.trim(), link: linkInput.value.trim(), created: new Date().toISOString()});
+      save(items); nameInput.value=''; messageInput.value=''; linkInput.value=''; render(search.value);
+    });
+
+    document.getElementById('clear').addEventListener('click', ()=>{ nameInput.value=''; messageInput.value=''; linkInput.value=''; });
+
+    search.addEventListener('input', ()=> render(search.value));
+
+    exportBtn.addEventListener('click', ()=>{
+      const data = JSON.stringify(load(), null, 2);
+      const blob = new Blob([data], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'ucapan_skripsi.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', ()=>{
+      const f = fileInput.files[0]; if(!f) return;
+      const reader = new FileReader(); reader.onload = ()=>{
+        try{ const data = JSON.parse(reader.result); if(Array.isArray(data)){ save(data); render(); alert('Impor berhasil'); } else alert('File tidak valid'); }catch(e){ alert('Gagal membaca file'); }
+      }; reader.readAsText(f);
+    });
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
